@@ -386,6 +386,11 @@ export async function getAgents(): Promise<AgentInfo[]> {
   return data.agents;
 }
 
+export async function getNativeAgents(): Promise<AgentInfo[]> {
+  const { data } = await api.get<AgentsResponse>('/agents/native');
+  return data.agents;
+}
+
 export async function saveAgent(name: string, config: AgentConfig, source: 'json' | 'markdown' | 'builtin' = 'markdown', scope?: 'project' | 'global') {
   const { data } = await api.post('/agents', { name, config, source, scope });
   return data;

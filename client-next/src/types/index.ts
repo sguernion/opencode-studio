@@ -61,7 +61,7 @@ export interface AgentConfig {
   hidden?: boolean;
 }
 
-export type AgentSource = 'json' | 'markdown' | 'builtin';
+export type AgentSource = 'json' | 'markdown' | 'builtin' | 'native';
 
 export interface AgentInfo extends AgentConfig {
   configurationFormat?: 'v1' | 'v2';

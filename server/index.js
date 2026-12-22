@@ -1641,6 +1641,40 @@ app.get('/api/agents', (req, res) => {
     }
 });
 
+// ============================================
+// NATIVE CLI AGENT DISCOVERY (OpenCode v2)
+// ============================================
+
+app.get('/api/agents/native', (req, res) => {
+    try {
+        const output = execSync('opencode debug agents', { encoding: 'utf8', timeout: 10000 }).trim();
+        let agents;
+        try {
+            agents = JSON.parse(output);
+        } catch {
+            return res.status(502).json({ error: 'Failed to parse opencode debug agents output', code: 'NATIVE_AGENTS_PARSE_FAILED' });
+        }
+        if (!Array.isArray(agents)) {
+            return res.status(502).json({ error: 'Unexpected opencode debug agents output', code: 'NATIVE_AGENTS_INVALID_SHAPE' });
+        }
+        const mapped = agents.map((a) => ({
+            name: a.id,
+            source: 'native',
+            configurationFormat: 'v2',
+            mode: a.mode || 'primary',
+            description: a.description || '',
+            prompt: a.system || '',
+            hidden: !!a.hidden,
+            disable: !!a.hidden,
+            nativePermissions: Array.isArray(a.permissions) ? a.permissions : [],
+            request: a.request || undefined,
+        }));
+        res.json({ agents: mapped });
+    } catch (err) {
+        res.status(502).json({ error: err.message || 'Failed to discover native agents', code: 'NATIVE_AGENTS_FAILED' });
+    }
+});
+
 app.post('/api/agents', (req, res) => {
     try {
         const { name, config: agentConfig, source, scope } = req.body || {};
