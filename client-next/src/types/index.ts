@@ -416,6 +416,8 @@ export interface OpencodeConfig {
   share?: 'manual' | 'auto' | 'disabled';
   default_agent?: string;
   snapshot?: boolean;
+  skills?: string[];
+  references?: Record<string, { path?: string; repository?: string; branch?: string; description?: string; hidden?: boolean } | string>;
   mcp?: Record<string, MCPConfig | Record<string, MCPConfig> | Record<string, number>>;
   permission?: PermissionConfig;
   agent?: AgentsConfig;
