@@ -800,6 +800,7 @@
     "reset": "Reset",
     "saving": "Saving...",
     "save": "Save",
+    "configJson": "Config (JSON)",
     "fileName": "opencode.json",
     "unsavedChanges": "(unsaved changes)",
     "description": "Edit your OpenCode configuration directly. Be careful with JSON syntax."

@@ -1,6 +1,6 @@
 "use client";
 
-import { CliConfigEditor } from "@/components/cli-config-editor";
+import { CliConfigStructuredEditor } from "@/components/cli-config-structured-editor";
 
 import { useState, useEffect, useCallback } from "react";
 import { useTranslations } from "next-intl";
@@ -194,7 +194,7 @@ export default function ConfigPage() {
           <ProvidersTab />
         </TabsContent>
 
-        <TabsContent value="cli" className="mt-4"><CliConfigEditor /></TabsContent>
+        <TabsContent value="cli" className="mt-4"><CliConfigStructuredEditor /></TabsContent>
 
         <TabsContent value="raw" className="mt-4">
           <div className="flex flex-wrap gap-3 justify-between items-center">
