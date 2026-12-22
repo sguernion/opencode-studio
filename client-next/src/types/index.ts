@@ -1,20 +1,40 @@
+export interface MCPTimeout {
+  startup?: number;
+  catalog?: number;
+  execution?: number;
+}
+
+export interface MCPConfigOAuth {
+  clientId?: string;
+  client_secret?: string;
+  clientSecret?: string;
+  scope?: string;
+  callback_port?: number;
+  callbackPort?: number;
+  redirect_uri?: string;
+  redirectUri?: string;
+  auth_server_metadata_url?: string;
+  authorizationUrl?: string;
+  tokenUrl?: string;
+  scopes?: string[];
+}
+
 export interface MCPConfig {
   command?: string[];
   args?: string[];
+  cwd?: string;
   url?: string;
-  env?: Record<string, string>;
-  enabled?: boolean;
-  disabled?: boolean;
-  type: 'local' | 'sse' | 'remote';
-  timeout?: number;
   environment?: Record<string, string>;
-  oauth?: {
-    clientId: string;
-    clientSecret?: string;
-    authorizationUrl: string;
-    tokenUrl: string;
-    scopes?: string[];
-  };
+  env?: Record<string, string>;
+  disabled?: boolean;
+  enabled?: boolean;
+  codemode?: boolean;
+  type: 'local' | 'remote';
+  timeout?: MCPTimeout | number;
+  protocol?: 'auto' | 'legacy' | '2026-07-28';
+  pool?: boolean;
+  headers?: Record<string, string>;
+  oauth?: false | MCPConfigOAuth;
 }
 
 export interface ModelAlias {

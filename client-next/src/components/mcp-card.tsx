@@ -82,6 +82,15 @@ export function MCPCard({ name, config, onToggle, onDelete, onEdit }: MCPCardPro
               <Badge variant={config.type === "local" ? "default" : "secondary"} className="text-[10px]">
                 {config.type}
               </Badge>
+              {config.codemode === false && (
+                <Badge variant="outline" className="text-[10px] ml-1">{t("codemodeOff")}</Badge>
+              )}
+              {config.protocol && config.protocol !== "auto" && (
+                <Badge variant="outline" className="text-[10px] ml-1">{config.protocol}</Badge>
+              )}
+              {config.pool === true && (
+                <Badge variant="outline" className="text-[10px] ml-1">{t("pooled")}</Badge>
+              )}
             </div>
             <div className="flex items-center gap-2 shrink-0">
               <Button
