@@ -57,7 +57,11 @@
       "nativeRulesCount": "{count} ordered rule(s)",
       "nativeRulesHint": "Rules run top to bottom; the last matching rule wins.",
       "nativeRulesNone": "No rules.",
-      "nativeRulesAdd": "Add rule"
+      "nativeRulesAdd": "Add rule",
+      "policyRulesCount": "{count} policy statement(s)",
+      "policyRulesHint": "Statements run top to bottom; the last match wins. Policies only tighten access — they never grant it.",
+      "policyRulesNone": "No statements.",
+      "policyRulesAdd": "Add statement"
     },
     "debug": {
       "title": "Debug Menu",
@@ -180,6 +184,7 @@
       "auth": "Auth",
       "settings": "Settings",
       "rawConfig": "Raw Config",
+      "models": "Models",
       "quickstart": "Quickstart"
     },
     "status": {
@@ -286,6 +291,14 @@
       "reset": "Reset",
       "save": "Save Providers",
       "saving": "Saving"
+    },
+    "models": {
+      "title": "Models",
+      "description": "List configured providers and their models",
+      "providerCount": "{count} providers",
+      "noProviders": "No providers configured",
+      "noModels": "No models",
+      "loadFailed": "Failed to load models"
     },
     "permissions": {
       "title": "Permissions",

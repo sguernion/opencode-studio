@@ -57,7 +57,11 @@
       "nativeRulesCount": "\u7ec4\u4e2a\u987e\u5e8f\u5219\u7b26({count})",
       "nativeRulesHint": "\u5219\u7b26\u4ece\u4e0a\u81f3\u4e0b\u8fd0\u884c\u3002\u6700\u540e\u4e00\u4e2a\u533a\u754c\u53d8\u8f6c\u8303\u56fa\u3002",
       "nativeRulesNone": "\u65e0\u5219\u7b26\u3002",
-      "nativeRulesAdd": "\u6dfb\u52a0\u5219\u7b26"
+      "nativeRulesAdd": "\u6dfb\u52a0\u5219\u7b26",
+      "policyRulesCount": "\u7ec4\u4e2a\u6548\u529f\u8bf7\u6c42({count})",
+      "policyRulesHint": "\u8bf7\u6c42\u4ece\u4e0a\u81f3\u4e0b\u8fd0\u884c\u3002\u6700\u540e\u4e00\u4e2a\u533a\u754c\u53d8\u8f6c\u8303\u56fa\u3002\u3002\u6548\u529f\u53ea\u4f18\u5316\u5ba2\u6237\u6765\u8bbf\u95ee\u3002\u4e0d\u4f1a\u7b49\u4e89\u5bb9\u3002",
+      "policyRulesNone": "\u65e0\u8bf7\u6c42\u3002",
+      "policyRulesAdd": "\u6dfb\u52a0\u8bf7\u6c42"
     },
     "debug": {
       "title": "\u8c03\u8bd5\u83dc\u5355",
@@ -180,11 +184,20 @@
       "auth": "\u8ba4\u8bc1",
       "settings": "\u8bbe\u7f6e",
       "rawConfig": "\u539f\u59cb\u914d\u7f6e",
+      "models": "Models",
       "quickstart": "\u5feb\u901f\u5165\u95e8"
     },
     "status": {
       "connected": "\u5df2\u8fde\u63a5",
       "disconnected": "\u5df2\u65ad\u5f00"
+    },
+    "models": {
+      "title": "Models",
+      "description": "List configured providers and their models",
+      "providerCount": "{count} providers",
+      "noProviders": "No providers configured",
+      "noModels": "No models",
+      "loadFailed": "Failed to load models"
     },
     "tooltips": {
       "launchBackend": "\u542f\u52a8\u540e\u7aef",
