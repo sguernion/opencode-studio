@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import type { OpencodeConfig, ProviderConfig } from "@/types";
 import { Check, Plus, Save, Trash } from "@nsmr/pixelart-react";
@@ -14,7 +15,9 @@ interface ModelDraft {
   source?: NonNullable<ProviderConfig["models"]>[string];
   key: string;
   id: string;
+  modelID: string;
   name: string;
+  type: string;
   contextLimit: string;
   inputLimit: string;
   outputLimit: string;
@@ -28,6 +31,11 @@ interface ModelDraft {
   temperature: boolean;
   toolCall: boolean;
   experimental: boolean;
+  disabled: boolean;
+  capabilitiesTools: boolean;
+  capabilitiesInputText: boolean;
+  capabilitiesInputImage: boolean;
+  capabilitiesOutputText: boolean;
 }
 
 interface ProviderDraft {
@@ -36,9 +44,13 @@ interface ProviderDraft {
   api: string;
   name: string;
   npm: string;
+  package: string;
   envText: string;
   apiKey: string;
   baseURL: string;
+  settingsText: string;
+  headersText: string;
+  bodyText: string;
   timeout: string;
   headerTimeout: string;
   chunkTimeout: string;
@@ -57,7 +69,9 @@ function emptyModel(key = "model-id"): ModelDraft {
   return {
     key,
     id: "",
+    modelID: "",
     name: "",
+    type: "",
     contextLimit: "",
     inputLimit: "",
     outputLimit: "",
@@ -71,6 +85,11 @@ function emptyModel(key = "model-id"): ModelDraft {
     temperature: false,
     toolCall: true,
     experimental: false,
+    disabled: false,
+    capabilitiesTools: false,
+    capabilitiesInputText: false,
+    capabilitiesInputImage: false,
+    capabilitiesOutputText: false,
   };
 }
 
@@ -80,9 +99,13 @@ function emptyProvider(id = "custom-provider"): ProviderDraft {
     api: "openai-compatible",
     name: "",
     npm: "",
+    package: "",
     envText: "",
     apiKey: "",
     baseURL: "",
+    settingsText: "",
+    headersText: "",
+    bodyText: "",
     timeout: "",
     headerTimeout: "",
     chunkTimeout: "",
@@ -102,45 +125,67 @@ function toNumberText(value: unknown) {
 }
 
 function modelDraftsFromProvider(provider: ProviderConfig): ModelDraft[] {
-  return Object.entries(provider.models || {}).map(([key, model]) => ({
-    source: model,
-    key,
-    id: toText(model.id),
-    name: toText(model.name),
-    contextLimit: toNumberText(model.limit?.context),
-    inputLimit: toNumberText(model.limit?.input),
-    outputLimit: toNumberText(model.limit?.output),
-    inputCost: toNumberText(model.cost?.input),
-    outputCost: toNumberText(model.cost?.output),
-    cacheReadCost: toNumberText(model.cost?.cache_read),
-    cacheWriteCost: toNumberText(model.cost?.cache_write),
-    attachment: model.attachment === true || model.modalities?.input?.includes("image") === true,
-    imageInput: model.modalities?.input?.includes("image") === true,
-    reasoning: model.reasoning === true,
-    temperature: model.temperature === true,
-    toolCall: model.tool_call !== false,
-    experimental: model.experimental === true,
-  }));
+  return Object.entries(provider.models || {}).map(([key, model]) => {
+    const caps = model.capabilities;
+    const costCache = model.cost?.cache;
+    return {
+      source: model,
+      key,
+      id: toText(model.id),
+      modelID: toText(model.modelID),
+      name: toText(model.name),
+      type: toText(model.type),
+      contextLimit: toNumberText(model.limit?.context),
+      inputLimit: toNumberText(model.limit?.input),
+      outputLimit: toNumberText(model.limit?.output),
+      inputCost: toNumberText(model.cost?.input),
+      outputCost: toNumberText(model.cost?.output),
+      cacheReadCost: toNumberText(costCache?.read ?? model.cost?.cache_read),
+      cacheWriteCost: toNumberText(costCache?.write ?? model.cost?.cache_write),
+      attachment: model.attachment === true || model.modalities?.input?.includes("image") === true,
+      imageInput: model.modalities?.input?.includes("image") === true,
+      reasoning: model.reasoning === true,
+      temperature: model.temperature === true,
+      toolCall: model.tool_call !== false,
+      experimental: model.experimental === true,
+      disabled: model.disabled === true,
+      capabilitiesTools: caps?.tools === true,
+      capabilitiesInputText: caps?.input?.includes("text") === true,
+      capabilitiesInputImage: caps?.input?.includes("image") === true,
+      capabilitiesOutputText: caps?.output?.includes("text") === true,
+    };
+  });
 }
 
 function providerDraftsFromConfig(config: OpencodeConfig): ProviderDraft[] {
   return Object.entries(config.provider || {}).map(([id, provider]) => {
     const options = provider.options || {};
+    const settings = provider.settings || {};
     return {
       source: provider,
       id,
       api: toText(provider.api),
       name: toText(provider.name),
       npm: toText(provider.npm),
+      package: toText(provider.package),
       envText: (provider.env || []).join(", "),
-      apiKey: toText(options.apiKey),
-      baseURL: toText(options.baseURL),
-      timeout: toNumberText(options.timeout),
-      headerTimeout: toNumberText(options.headerTimeout),
-      chunkTimeout: toNumberText(options.chunkTimeout),
-      timeoutDisabled: options.timeout === false,
-      headerTimeoutDisabled: options.headerTimeout === false,
-      setCacheKey: options.setCacheKey === true,
+      apiKey: toText(options.apiKey ?? settings.apiKey),
+      baseURL: toText(options.baseURL ?? settings.baseURL),
+      settingsText: typeof settings === "object" && settings !== null && !Array.isArray(settings)
+        ? JSON.stringify(settings, null, 2)
+        : "",
+      headersText: typeof provider.headers === "object" && provider.headers !== null && !Array.isArray(provider.headers)
+        ? JSON.stringify(provider.headers, null, 2)
+        : "",
+      bodyText: typeof provider.body === "object" && provider.body !== null && !Array.isArray(provider.body)
+        ? JSON.stringify(provider.body, null, 2)
+        : "",
+      timeout: toNumberText(options.timeout ?? settings.timeout),
+      headerTimeout: toNumberText(options.headerTimeout ?? settings.headerTimeout),
+      chunkTimeout: toNumberText(options.chunkTimeout ?? settings.chunkTimeout),
+      timeoutDisabled: options.timeout === false || settings.timeout === false,
+      headerTimeoutDisabled: options.headerTimeout === false || settings.headerTimeout === false,
+      setCacheKey: options.setCacheKey === true || settings.setCacheKey === true,
       models: modelDraftsFromProvider(provider),
     };
   });
@@ -177,7 +222,9 @@ function setTextField<T extends object>(target: T, key: string, value: string) {
 function buildModelConfig(model: ModelDraft) {
   const next: NonNullable<ProviderConfig["models"]>[string] = { ...(model.source || {}) };
   setTextField(next, "id", model.id);
+  setTextField(next, "modelID", model.modelID);
   setTextField(next, "name", model.name);
+  setTextField(next, "type", model.type);
 
   const limit: NonNullable<NonNullable<ProviderConfig["models"]>[string]["limit"]> = { ...(model.source?.limit || {}) };
   const context = parsePositiveNumber(model.contextLimit);
@@ -194,14 +241,25 @@ function buildModelConfig(model: ModelDraft) {
 
   const inputCost = parseNonNegativeNumber(model.inputCost);
   const outputCost = parseNonNegativeNumber(model.outputCost);
-  if (inputCost !== undefined && outputCost !== undefined) {
-    next.cost = { ...(model.source?.cost || {}), input: inputCost, output: outputCost };
-    const cacheRead = parseNonNegativeNumber(model.cacheReadCost);
-    const cacheWrite = parseNonNegativeNumber(model.cacheWriteCost);
-    if (cacheRead !== undefined) next.cost.cache_read = cacheRead;
-    else delete next.cost.cache_read;
-    if (cacheWrite !== undefined) next.cost.cache_write = cacheWrite;
-    else delete next.cost.cache_write;
+  const cacheRead = parseNonNegativeNumber(model.cacheReadCost);
+  const cacheWrite = parseNonNegativeNumber(model.cacheWriteCost);
+  if (inputCost !== undefined || outputCost !== undefined || cacheRead !== undefined || cacheWrite !== undefined) {
+    const costCache: Record<string, unknown> = {};
+    if (inputCost !== undefined) next.cost = { ...(model.source?.cost || {}), input: inputCost };
+    if (outputCost !== undefined) {
+      next.cost = { ...(next.cost || {}), output: outputCost };
+    }
+    if (cacheRead !== undefined) costCache.read = cacheRead;
+    if (cacheWrite !== undefined) costCache.write = cacheWrite;
+    if (Object.keys(costCache).length > 0) {
+      next.cost = { ...(next.cost || {}), cache: costCache };
+    }
+    // Also keep legacy cache_read/cache_write for compatibility
+    if (cacheRead !== undefined) next.cost = { ...(next.cost || {}), cache_read: cacheRead };
+    else delete next.cost?.cache_read;
+    if (cacheWrite !== undefined) next.cost = { ...(next.cost || {}), cache_write: cacheWrite };
+    else delete next.cost?.cache_write;
+    if (next.cost && Object.keys(next.cost).length === 0) delete next.cost;
   } else {
     delete next.cost;
   }
@@ -209,18 +267,27 @@ function buildModelConfig(model: ModelDraft) {
   if (model.attachment || model.imageInput) next.attachment = true;
   else delete next.attachment;
 
-  if (model.source?.modalities || model.imageInput) {
-    const inputModalities = new Set(model.source?.modalities?.input || []);
-    const outputModalities = new Set(model.source?.modalities?.output || []);
-    if (model.imageInput) {
-      inputModalities.add("text");
-      inputModalities.add("image");
-    } else {
-      inputModalities.delete("image");
+  if (model.source?.modalities || model.imageInput || model.capabilitiesInputText || model.capabilitiesInputImage || model.capabilitiesOutputText) {
+    const inputModalities = new Set<string>();
+    const outputModalities = new Set<string>();
+    if (model.capabilitiesInputText) inputModalities.add("text");
+    if (model.capabilitiesInputImage) inputModalities.add("image");
+    if (model.capabilitiesOutputText) outputModalities.add("text");
+    // Preserve existing modalities not explicitly cleared
+    if (model.source?.modalities?.input) {
+      for (const m of model.source.modalities.input) inputModalities.add(m);
     }
+    if (model.source?.modalities?.output) {
+      for (const m of model.source.modalities.output) outputModalities.add(m);
+    }
+    next.capabilities = {
+      ...(next.capabilities || {}),
+      input: Array.from(inputModalities),
+      output: Array.from(outputModalities),
+    };
     next.modalities = {
       input: Array.from(inputModalities),
-      output: model.imageInput ? ["text"] : Array.from(outputModalities),
+      output: model.capabilitiesOutputText === false && !model.source?.modalities?.output ? [] : Array.from(outputModalities),
     };
   } else {
     delete next.modalities;
@@ -233,6 +300,24 @@ function buildModelConfig(model: ModelDraft) {
   else delete next.tool_call;
   if (model.experimental) next.experimental = true;
   else delete next.experimental;
+  if (model.disabled) next.disabled = true;
+  else delete next.disabled;
+
+  // Build capabilities object
+  const capabilities: Record<string, unknown> = {};
+  if (model.capabilitiesTools) capabilities.tools = true;
+  const capsInput: string[] = [];
+  if (model.capabilitiesInputText) capsInput.push("text");
+  if (model.capabilitiesInputImage) capsInput.push("image");
+  if (capsInput.length > 0) capabilities.input = capsInput;
+  const capsOutput: string[] = [];
+  if (model.capabilitiesOutputText) capsOutput.push("text");
+  if (capsOutput.length > 0) capabilities.output = capsOutput;
+  if (Object.keys(capabilities).length > 0) {
+    next.capabilities = { ...(next.capabilities || {}), ...capabilities };
+  } else if (!model.source?.capabilities) {
+    delete next.capabilities;
+  }
 
   return next;
 }
@@ -242,14 +327,44 @@ function buildProviderConfig(provider: ProviderDraft): ProviderConfig {
   setTextField(next, "api", provider.api);
   setTextField(next, "name", provider.name);
   setTextField(next, "npm", provider.npm);
+  setTextField(next, "package", provider.package);
 
   const env = parseList(provider.envText);
   if (env.length > 0) next.env = env;
   else delete next.env;
 
+  const settings: NonNullable<ProviderConfig["settings"]> = {};
+  if (provider.baseURL.trim()) settings.baseURL = provider.baseURL.trim();
+  if (provider.apiKey.trim()) settings.apiKey = provider.apiKey.trim();
+  try {
+    const parsedSettings = provider.settingsText.trim() ? JSON.parse(provider.settingsText) : {};
+    if (typeof parsedSettings === "object" && parsedSettings !== null && !Array.isArray(parsedSettings)) {
+      Object.assign(settings, parsedSettings);
+    }
+  } catch {}
+  if (Object.keys(settings).length > 0) next.settings = settings;
+  else delete next.settings;
+
+  try {
+    const parsedHeaders = provider.headersText.trim() ? JSON.parse(provider.headersText) : {};
+    if (typeof parsedHeaders === "object" && parsedHeaders !== null && !Array.isArray(parsedHeaders)) {
+      next.headers = parsedHeaders;
+    }
+  } catch {}
+  if (next.headers && Object.keys(next.headers).length === 0) delete next.headers;
+
+  try {
+    const parsedBody = provider.bodyText.trim() ? JSON.parse(provider.bodyText) : {};
+    if (typeof parsedBody === "object" && parsedBody !== null && !Array.isArray(parsedBody)) {
+      next.body = parsedBody;
+    }
+  } catch {}
+  if (next.body && Object.keys(next.body).length === 0) delete next.body;
+
+  // Backward-compat options for v1
   const options: NonNullable<ProviderConfig["options"]> = { ...(provider.source?.options || {}) };
-  setTextField(options, "apiKey", provider.apiKey);
-  setTextField(options, "baseURL", provider.baseURL);
+  if (!settings.baseURL && provider.baseURL.trim()) options.baseURL = provider.baseURL.trim();
+  if (!settings.apiKey && provider.apiKey.trim()) options.apiKey = provider.apiKey.trim();
   const timeout = parsePositiveNumber(provider.timeout);
   const headerTimeout = parsePositiveNumber(provider.headerTimeout);
   const chunkTimeout = parsePositiveNumber(provider.chunkTimeout);
@@ -521,11 +636,47 @@ export function CustomProviderModelEditor({ config, onSave }: CustomProviderMode
                     />
                   </div>
                   <div className="space-y-2">
+                    <Label>{t("package")}</Label>
+                    <Input
+                      value={provider.package}
+                      onChange={(event) => updateProvider(providerIndex, { package: event.target.value })}
+                      placeholder="@opencode/ai/providers/openai-compatible"
+                    />
+                  </div>
+                  <div className="space-y-2">
                     <Label>{t("env")}</Label>
                     <Input
                       value={provider.envText}
                       onChange={(event) => updateProvider(providerIndex, { envText: event.target.value })}
                       placeholder="EXAMPLE_API_KEY"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>{t("settings")}</Label>
+                    <Textarea
+                      value={provider.settingsText}
+                      onChange={(event: React.ChangeEvent<HTMLTextAreaElement>) => updateProvider(providerIndex, { settingsText: event.target.value })}
+                      placeholder='{ "baseURL": "https://api.example.com/v1", "apiKey": "{env:API_KEY}" }'
+                      className="font-mono text-xs min-h-[80px] resize-none"
+                    />
+                    <p className="text-[10px] text-muted-foreground">{t("settingsHint")}</p>
+                  </div>
+                  <div className="space-y-2">
+                    <Label>{t("headers")}</Label>
+                    <Textarea
+                      value={provider.headersText}
+                      onChange={(event: React.ChangeEvent<HTMLTextAreaElement>) => updateProvider(providerIndex, { headersText: event.target.value })}
+                      placeholder='{ "X-Custom-Header": "value" }'
+                      className="font-mono text-xs min-h-[80px] resize-none"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>{t("body")}</Label>
+                    <Textarea
+                      value={provider.bodyText}
+                      onChange={(event: React.ChangeEvent<HTMLTextAreaElement>) => updateProvider(providerIndex, { bodyText: event.target.value })}
+                      placeholder='{ "metadata": { "application": "opencode" } }'
+                      className="font-mono text-xs min-h-[80px] resize-none"
                     />
                   </div>
                 </div>
@@ -636,11 +787,27 @@ export function CustomProviderModelEditor({ config, onSave }: CustomProviderMode
                           />
                         </div>
                         <div className="space-y-2">
+                          <Label>{t("modelModelId")}</Label>
+                          <Input
+                            value={model.modelID}
+                            onChange={(event) => updateModel(providerIndex, modelIndex, { modelID: event.target.value })}
+                            placeholder="vendor/model-id"
+                          />
+                        </div>
+                        <div className="space-y-2">
                           <Label>{t("modelName")}</Label>
                           <Input
                             value={model.name}
                             onChange={(event) => updateModel(providerIndex, modelIndex, { name: event.target.value })}
                             placeholder="Model name"
+                          />
+                        </div>
+                        <div className="space-y-2">
+                          <Label>{t("modelType")}</Label>
+                          <Input
+                            value={model.type}
+                            onChange={(event) => updateModel(providerIndex, modelIndex, { type: event.target.value })}
+                            placeholder="chat"
                           />
                         </div>
                         <Button
@@ -785,6 +952,47 @@ export function CustomProviderModelEditor({ config, onSave }: CustomProviderMode
                             onCheckedChange={(checked) => updateModel(providerIndex, modelIndex, { experimental: checked })}
                           />
                           {t("experimental")}
+                        </label>
+                        <label className="flex items-center gap-2 text-sm">
+                          <Switch
+                            checked={model.disabled}
+                            onCheckedChange={(checked) => updateModel(providerIndex, modelIndex, { disabled: checked })}
+                          />
+                          {t("modelDisabled")}
+                        </label>
+                      </div>
+
+                      <div className="mt-3 flex flex-wrap gap-4 rounded-md bg-muted/30 p-3">
+                        <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground w-full mb-1">
+                          {t("capabilities")}
+                        </Label>
+                        <label className="flex items-center gap-2 text-sm">
+                          <Switch
+                            checked={model.capabilitiesTools}
+                            onCheckedChange={(checked) => updateModel(providerIndex, modelIndex, { capabilitiesTools: checked })}
+                          />
+                          {t("capabilitiesTools")}
+                        </label>
+                        <label className="flex items-center gap-2 text-sm">
+                          <Switch
+                            checked={model.capabilitiesInputText}
+                            onCheckedChange={(checked) => updateModel(providerIndex, modelIndex, { capabilitiesInputText: checked })}
+                          />
+                          {t("capabilitiesInputText")}
+                        </label>
+                        <label className="flex items-center gap-2 text-sm">
+                          <Switch
+                            checked={model.capabilitiesInputImage}
+                            onCheckedChange={(checked) => updateModel(providerIndex, modelIndex, { capabilitiesInputImage: checked })}
+                          />
+                          {t("capabilitiesInputImage")}
+                        </label>
+                        <label className="flex items-center gap-2 text-sm">
+                          <Switch
+                            checked={model.capabilitiesOutputText}
+                            onCheckedChange={(checked) => updateModel(providerIndex, modelIndex, { capabilitiesOutputText: checked })}
+                          />
+                          {t("capabilitiesOutputText")}
                         </label>
                       </div>
                     </div>

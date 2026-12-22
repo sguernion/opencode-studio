@@ -128,43 +128,106 @@ export interface ProviderOptions {
   chunkTimeout?: number;
 }
 
+export interface ModelCapabilities {
+  tools?: boolean;
+  freeform?: string[];
+  input?: string[];
+  output?: string[];
+  reasoning?: {
+    supported?: boolean;
+    toggle?: boolean;
+    effort?: string[];
+    budget?: { min?: number; max?: number };
+  };
+}
+
+export interface ModelCompatibility {
+  reasoningField?: string;
+  requireReasoning?: boolean;
+  maxTokensField?: 'max_completion_tokens' | 'max_tokens';
+  requireFinishReason?: boolean;
+  requireAssistantAfterTool?: boolean;
+  supportsPromptCacheKey?: boolean;
+  streamUsage?: boolean;
+  cacheFormat?: 'anthropic' | 'alibaba';
+  requireSignature?: boolean;
+  supportsThinkingBlockBinding?: boolean;
+  supportsEffortUpdates?: boolean;
+  supportsSystemUpdates?: boolean;
+  mediaInput?: 'assets' | 'state' | 'root';
+}
+
+export interface ModelVariant {
+  id: string;
+  settings?: Record<string, unknown>;
+  headers?: Record<string, string>;
+  body?: Record<string, unknown>;
+}
+
+export interface ModelCost {
+  input?: number;
+  output?: number;
+  cache?: { read?: number; write?: number };
+  cache_read?: number;
+  cache_write?: number;
+}
+
+export interface ModelLimit {
+  context?: number;
+  input?: number;
+  output?: number;
+}
+
 export interface ProviderConfig {
   api?: string;
   name?: string;
   env?: string[];
   id?: string;
   npm?: string;
+  package?: string;
+  canonical?: string;
+  settings?: Record<string, unknown>;
+  headers?: Record<string, string>;
+  body?: Record<string, unknown>;
+  compatibility?: ModelCompatibility;
+  discovery?: { format?: string; path?: string };
   models?: Record<string, {
     id?: string;
+    modelID?: string;
     name?: string;
     family?: string;
+    type?: string;
     release_date?: string;
+    releaseDate?: string;
+    package?: string;
     attachment?: boolean;
     reasoning?: boolean;
     temperature?: boolean;
     tool_call?: boolean;
     interleaved?: true | { field: 'reasoning' | 'reasoning_content' | 'reasoning_details' };
-    limit?: {
-      context?: number;
-      input?: number;
-      output?: number;
-    };
-    cost?: {
-      input: number;
-      output: number;
-      cache_read?: number;
-      cache_write?: number;
-    };
+    limit?: ModelLimit;
+    cost?: ModelCost;
     modalities?: {
       input: string[];
       output: string[];
     };
+    capabilities?: ModelCapabilities;
+    compatibility?: ModelCompatibility;
     experimental?: boolean;
     status?: 'alpha' | 'beta' | 'deprecated' | 'active';
+    disabled?: boolean;
     provider?: {
       npm?: string;
       api?: string;
     };
+    realtime?: {
+      protocol?: string;
+      transports?: string[];
+      auth?: 'ephemeral' | 'none' | 'direct';
+    };
+    settings?: Record<string, unknown>;
+    headers?: Record<string, string>;
+    body?: Record<string, unknown>;
     variants?: Record<string, {
       disabled?: boolean;
       reasoning?: boolean;
@@ -175,8 +238,7 @@ export interface ProviderConfig {
           includeThoughts?: boolean;
         };
       };
-    }>;
-    headers?: Record<string, string>;
+    }> | ModelVariant[];
     options?: {
       thinkingConfig?: {
         thinkingLevel?: 'low' | 'medium' | 'high' | 'minimal';
