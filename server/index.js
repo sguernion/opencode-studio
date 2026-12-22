@@ -770,7 +770,46 @@ const getSearchRoots = () => {
     return unique;
 };
 
-const getSkillDirs = () => {
+// Resolve a `skills` array entry to an absolute directory.
+// Per OpenCode docs: relative paths resolve from the active working directory,
+// ~/ from home, absolute paths used as-is. HTTP(S) catalogs are not scanned on disk.
+const resolveSkillDir = (skillEntry) => {
+    if (typeof skillEntry !== 'string' || !skillEntry.trim()) return null;
+    const entry = skillEntry.trim();
+
+    if (entry.startsWith('http://') || entry.startsWith('https://')) return null;
+
+    let resolved = entry;
+    if (entry.startsWith('~/')) {
+        resolved = path.join(HOME_DIR, entry.slice(2));
+    } else if (!path.isAbsolute(entry)) {
+        resolved = path.join(process.cwd(), entry);
+    }
+    return path.resolve(resolved);
+};
+
+// Detect whether a skill source dir is flat (SKILL.md at root) or grouped (subdirs with SKILL.md).
+const detectSkillDirInfo = (dirPath, source, root) => {
+    if (!fs.existsSync(dirPath) || !fs.statSync(dirPath).isDirectory()) return null;
+    const flatSkill = path.join(dirPath, 'SKILL.md');
+    if (fs.existsSync(flatSkill)) {
+        return { path: dirPath, source, root, package: path.basename(dirPath), isFlat: true };
+    }
+    return { path: dirPath, source, root, package: path.basename(dirPath) };
+};
+
+const getExternalSkillDirs = (config) => {
+    if (!config || !Array.isArray(config.skills)) return [];
+    const dirs = [];
+    for (const entry of config.skills) {
+        const resolved = resolveSkillDir(entry);
+        const info = detectSkillDirInfo(resolved, 'external-skill-dir', resolved);
+        if (info) dirs.push(info);
+    }
+    return dirs;
+};
+
+const getSkillDirs = (extraDirs = []) => {
     const roots = getSearchRoots();
     const dirs = [];
 
@@ -795,6 +834,8 @@ const getSkillDirs = () => {
             }
         }
     }
+
+    dirs.push(...extraDirs);
 
     return dirs;
 };
@@ -3233,9 +3274,11 @@ const getActiveSkillDir = () => {
 app.get('/api/skills', (req, res) => {
     const studio = loadStudioConfig();
     const disabledSkills = studio.disabledSkills || [];
+    const config = loadConfig();
+    const externalDirs = getExternalSkillDirs(config);
     const skillMap = new Map();
 
-    for (const dirInfo of getSkillDirs()) {
+    for (const dirInfo of getSkillDirs(externalDirs)) {
         if (!fs.existsSync(dirInfo.path)) continue;
         try {
             if (dirInfo.isFlat) {
@@ -3359,6 +3402,106 @@ app.delete('/api/skills/:name', (req, res) => {
         res.json({ success: true });
     } else {
         res.json({ success: false, message: 'Skill not found' });
+    }
+});
+
+// ============================================
+// REFERENCES (OpenCode v2)
+// ============================================
+
+const isSafeReferenceAlias = (alias) => {
+    if (typeof alias !== 'string' || !alias || alias.length > MAX_RESOURCE_NAME_LENGTH) return false;
+    if (alias.trim() !== alias) return false;
+    if (/[/\\\s`,]/.test(alias)) return false;
+    return true;
+};
+
+const normalizeReferenceValue = (value) => {
+    if (typeof value === 'string') return { path: value };
+    if (value && typeof value === 'object' && !Array.isArray(value)) return value;
+    return null;
+};
+
+app.get('/api/references', (req, res) => {
+    try {
+        const config = loadConfig() || {};
+        const references = config.references || {};
+        const normalized = {};
+        for (const [alias, value] of Object.entries(references)) {
+            const normalizedValue = normalizeReferenceValue(value);
+            if (normalizedValue) normalized[alias] = normalizedValue;
+        }
+        res.json({ references: normalized });
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
+app.post('/api/references', (req, res) => {
+    try {
+        const { references } = req.body || {};
+        if (!references || typeof references !== 'object' || Array.isArray(references)) {
+            return res.status(400).json({ error: 'references must be an object', code: 'INVALID_REFERENCES' });
+        }
+
+        const config = loadConfig() || {};
+        const merged = { ...config.references, ...references };
+
+        // Validate aliases
+        for (const alias of Object.keys(merged)) {
+            if (!isSafeReferenceAlias(alias)) {
+                return res.status(400).json({ error: `Invalid reference alias: ${alias}`, code: 'INVALID_REFERENCE_ALIAS' });
+            }
+        }
+
+        config.references = merged;
+        saveConfig(config);
+        triggerGitHubAutoSync();
+        res.json({ success: true, references: config.references });
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
+app.put('/api/references/:alias', (req, res) => {
+    try {
+        const { alias } = req.params;
+        if (!isSafeReferenceAlias(alias)) {
+            return res.status(400).json({ error: `Invalid reference alias: ${alias}`, code: 'INVALID_REFERENCE_ALIAS' });
+        }
+
+        const config = loadConfig() || {};
+        if (!config.references) config.references = {};
+        const value = normalizeReferenceValue(req.body);
+        if (!value) {
+            return res.status(400).json({ error: 'Invalid reference value', code: 'INVALID_REFERENCE_VALUE' });
+        }
+        config.references[alias] = value;
+        saveConfig(config);
+        triggerGitHubAutoSync();
+        res.json({ success: true, alias, reference: config.references[alias] });
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
+app.delete('/api/references/:alias', (req, res) => {
+    try {
+        const { alias } = req.params;
+        if (!isSafeReferenceAlias(alias)) {
+            return res.status(400).json({ error: `Invalid reference alias: ${alias}`, code: 'INVALID_REFERENCE_ALIAS' });
+        }
+
+        const config = loadConfig() || {};
+        if (!config.references || !Object.hasOwn(config.references, alias)) {
+            return res.status(404).json({ error: 'Reference not found', code: 'REFERENCE_NOT_FOUND' });
+        }
+        delete config.references[alias];
+        saveConfig(config);
+        triggerGitHubAutoSync();
+        res.json({ success: true });
+    } catch (err) {
+        res.status(500).json({ error: err.message });
     }
 });
 

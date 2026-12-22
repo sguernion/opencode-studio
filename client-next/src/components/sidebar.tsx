@@ -33,6 +33,7 @@ const navItems = [
   { href: "/mcp", label: "nav.mcpServers", icon: Server },
   { href: "/profiles", label: "nav.profiles", icon: CardStack },
   { href: "/skills", label: "nav.skills", icon: Gamepad },
+  { href: "/references", label: "nav.references", icon: Forward },
   { href: "/plugins", label: "nav.plugins", icon: Code },
   { href: "/commands", label: "nav.commands", icon: Command },
   { href: "/agents", label: "nav.agents", icon: List },

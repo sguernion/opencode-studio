@@ -396,6 +396,38 @@ export async function toggleSkill(name: string): Promise<{ enabled: boolean }> {
   return { enabled: data.enabled };
 }
 
+export interface ReferenceValue {
+  path?: string;
+  repository?: string;
+  branch?: string;
+  description?: string;
+  hidden?: boolean;
+}
+
+export interface ReferencesResponse {
+  references: Record<string, ReferenceValue | string>;
+}
+
+export async function getReferences(): Promise<ReferencesResponse> {
+  const { data } = await api.get<ReferencesResponse>('/references');
+  return data;
+}
+
+export async function saveReferences(references: Record<string, ReferenceValue | string>): Promise<{ success: boolean; references: Record<string, ReferenceValue | string> }> {
+  const { data } = await api.post<{ success: boolean; references: Record<string, ReferenceValue | string> }>('/references', { references });
+  return data;
+}
+
+export async function saveReference(alias: string, value: ReferenceValue | string): Promise<{ success: boolean; alias: string; reference: ReferenceValue | string }> {
+  const { data } = await api.put<{ success: boolean; alias: string; reference: ReferenceValue | string }>(`/references/${encodeURIComponent(alias)}`, value);
+  return data;
+}
+
+export async function deleteReference(alias: string): Promise<{ success: boolean }> {
+  const { data } = await api.delete<{ success: boolean }>(`/references/${encodeURIComponent(alias)}`);
+  return data;
+}
+
 export async function getPlugins(): Promise<PluginInfo[]> {
   const { data } = await api.get<PluginInfo[]>('/plugins');
   return data;
