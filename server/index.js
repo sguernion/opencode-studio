@@ -1364,6 +1364,79 @@ app.post('/api/paths', (req, res) => {
     res.json({ success: true, current: getConfigPath() });
 });
 
+// ============================================
+// OPENCODE CLI VERSION / CAPABILITY DETECTION
+// ============================================
+
+let opencodeVersionCache = null;
+let opencodeVersionCacheTime = 0;
+const VERSION_CACHE_TTL = 5 * 60 * 1000;
+
+function detectOpencodeVersion() {
+    const now = Date.now();
+    if (opencodeVersionCache && now - opencodeVersionCacheTime < VERSION_CACHE_TTL) {
+        return opencodeVersionCache;
+    }
+
+    const result = {
+        version: null,
+        major: null,
+        isV1: false,
+        isV2: false,
+        available: false,
+        error: null,
+        capabilities: {
+            nativeAgents: false,
+            nativeCommands: false,
+            nativeMcp: false,
+            nativeProviders: false,
+            orderedPermissions: false,
+            cliJson: false,
+            references: false,
+            externalSkills: false,
+        },
+    };
+
+    try {
+        const output = execSync('opencode --version', { encoding: 'utf8', timeout: 5000 }).trim();
+        const match = output.match(/opencode\s+v?(\d+)\.(\d+)\.(\d+)/i);
+        if (match) {
+            const major = Number(match[1]);
+            const version = `${match[1]}.${match[2]}.${match[3]}`;
+            const isV2 = major >= 2;
+            Object.assign(result, {
+                version,
+                major,
+                isV1: major === 1,
+                isV2,
+                available: true,
+                capabilities: {
+                    nativeAgents: isV2,
+                    nativeCommands: isV2,
+                    nativeMcp: isV2,
+                    nativeProviders: isV2,
+                    orderedPermissions: isV2,
+                    cliJson: isV2,
+                    references: isV2,
+                    externalSkills: isV2,
+                },
+            });
+        } else {
+            result.error = `Unrecognized opencode version output: ${output}`;
+        }
+    } catch (err) {
+        result.error = err.message || 'opencode CLI not available';
+    }
+
+    opencodeVersionCache = result;
+    opencodeVersionCacheTime = now;
+    return result;
+}
+
+app.get('/api/opencode/version', (req, res) => {
+    res.json(detectOpencodeVersion());
+});
+
 app.get('/api/config', (req, res) => {
     const config = loadConfig();
     if (!config) return res.status(404).json({ error: ERROR_CODES.CONFIG_NOT_FOUND, code: 'CONFIG_NOT_FOUND' });
