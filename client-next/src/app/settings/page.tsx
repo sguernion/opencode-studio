@@ -24,6 +24,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Label } from "@/components/ui/label";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { PermissionEditor } from "@/components/permission-editor";
+import { NativePermissionEditor } from "@/components/native-permission-editor";
 import { CustomProviderModelEditor } from "@/components/custom-provider-model-editor";
 import { Sliders as Settings, Android, Download, Upload, Save, ChevronDown, Loader, Code, Github } from "@nsmr/pixelart-react";
 import { PageHelp } from "@/components/page-help";
@@ -54,7 +55,7 @@ const ESSENTIAL_KEYBINDS = [
 
 export default function SettingsPage() {
   const t = useTranslations('settings');
-  const { config, loading, saveConfig, refreshData } = useApp();
+  const { config, loading, saveConfig, refreshData, opencodeVersion } = useApp();
   const [pathsInfoBox, setPathsInfo] = useState<PathsInfo | null>(null);
   const [manualPath, setManualPath] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -412,6 +413,14 @@ const [systemPrompt, setSystemPrompt] = useState("");
                 value={config?.permission || {}}
                 onChange={(next) => updateConfig({ permission: next })}
               />
+              {opencodeVersion?.isV2 && (
+                <div className="pt-4 border-t">
+                  <NativePermissionEditor
+                    value={config?.permissions || []}
+                    onChange={(next) => updateConfig({ permissions: next })}
+                  />
+                </div>
+              )}
             </CardContent>
           </CollapsibleContent>
         </Card>
