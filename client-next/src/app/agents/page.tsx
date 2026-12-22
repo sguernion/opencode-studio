@@ -6,11 +6,12 @@ import { useTheme } from "next-themes";
 import { Editor } from "@monaco-editor/react";
 import { toast } from "sonner";
 import { errorMessage } from "@/lib/error-message.mjs";
-import type { AgentConfig, AgentInfo, PermissionConfig } from "@/types";
+import type { AgentConfig, AgentInfo, NativePermissionRule, PermissionConfig } from "@/types";
 import { getAgents, saveAgent, deleteAgent, toggleAgent } from "@/lib/api";
 import { useErrorTranslation } from "@/lib/error-translate";
 import { AgentCard } from "@/components/agent-card";
 import { PermissionEditor } from "@/components/permission-editor";
+import { NativePermissionEditor } from "@/components/native-permission-editor";
 import { PageHelp } from "@/components/page-help";
 import { PageHelpDialog } from "@/components/page-help-dialog";
 import { Button } from "@/components/ui/button";
@@ -92,7 +93,7 @@ export default function AgentsPage() {
   const [open, setOpen] = useState(false);
   const [permissionsModalOpen, setPermissionsModalOpen] = useState(false);
   const [form, setForm] = useState<AgentFormState>(emptyForm());
-  const [nativeRules, setNativeRules] = useState("[]");
+  const [nativeRules, setNativeRules] = useState<NativePermissionRule[]>([]);
   const [helpOpen, setHelpOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -129,7 +130,7 @@ export default function AgentsPage() {
     }
 
     setEditing(agent);
-    setNativeRules(JSON.stringify(agent.nativePermissions || [], null, 2));
+    setNativeRules(agent.nativePermissions || []);
     setForm({
       name: agent.name,
       description: agent.description || "",
@@ -168,14 +169,7 @@ export default function AgentsPage() {
     };
 
     if (editing?.configurationFormat === 'v2') {
-      try {
-        const rules: unknown = JSON.parse(nativeRules);
-        if (!Array.isArray(rules)) throw new Error('Expected an array');
-        payload.nativePermissions = rules;
-      } catch {
-        toast.error(t('invalidNativePermissions'));
-        return;
-      }
+      payload.nativePermissions = nativeRules;
     }
 
     try {
@@ -473,9 +467,15 @@ export default function AgentsPage() {
           </DialogHeader>
           <div className="flex-1 min-h-0 p-6 flex flex-col">
             {editing?.configurationFormat === 'v2' ? <div className="space-y-3">
-              <p>{t('nativePermissionsHint')}</p>
-              <Textarea aria-label={t('nativePermissionsLabel')} value={nativeRules}
-                onChange={event => setNativeRules(event.target.value)} className="font-mono min-h-80" />
+              <p className="text-xs text-muted-foreground">
+                {t('agents.nativePermissionsHint')}
+              </p>
+              <NativePermissionEditor
+                aria-label={t('agents.nativePermissionsLabel')}
+                value={nativeRules}
+                onChange={setNativeRules}
+                className="min-h-[200px]"
+              />
             </div> : <PermissionEditor
               value={form.permission}
               onChange={(next) => setForm((prev) => ({ ...prev, permission: next }))}

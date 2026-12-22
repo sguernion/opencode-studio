@@ -53,7 +53,11 @@
       "allowPatterns": "Allow Patterns",
       "allowPlaceholder": "patterns, separated by commas",
       "denyPatterns": "Deny Patterns",
-      "denyPlaceholder": "patterns, separated by commas"
+      "denyPlaceholder": "patterns, separated by commas",
+      "nativeRulesCount": "{count} ordered rule(s)",
+      "nativeRulesHint": "Rules run top to bottom; the last matching rule wins.",
+      "nativeRulesNone": "No rules.",
+      "nativeRulesAdd": "Add rule"
     },
     "debug": {
       "title": "Debug Menu",
