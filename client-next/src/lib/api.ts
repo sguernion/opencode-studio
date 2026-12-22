@@ -192,6 +192,54 @@ export interface VersionCheck {
   minRequired: string;
 }
 
+export interface OpencodeCliVersion {
+  version: string | null;
+  major: number | null;
+  isV1: boolean;
+  isV2: boolean;
+  available: boolean;
+  error: string | null;
+  capabilities: {
+    nativeAgents: boolean;
+    nativeCommands: boolean;
+    nativeMcp: boolean;
+    nativeProviders: boolean;
+    orderedPermissions: boolean;
+    cliJson: boolean;
+    references: boolean;
+    externalSkills: boolean;
+  };
+}
+
+export async function getOpencodeVersion(): Promise<OpencodeCliVersion> {
+  const baseUrl = await getApiBaseUrl();
+  const response = await fetchWithTimeout(`${baseUrl}/opencode/version`, 5000, {
+    cache: 'no-store',
+    mode: 'cors',
+  });
+  if (!response.ok) {
+    return {
+      version: null,
+      major: null,
+      isV1: false,
+      isV2: false,
+      available: false,
+      error: `HTTP ${response.status}`,
+      capabilities: {
+        nativeAgents: false,
+        nativeCommands: false,
+        nativeMcp: false,
+        nativeProviders: false,
+        orderedPermissions: false,
+        cliJson: false,
+        references: false,
+        externalSkills: false,
+      },
+    };
+  }
+  return response.json();
+}
+
 export async function checkHealth(): Promise<boolean> {
   try {
     const baseUrl = await getApiBaseUrl();
