@@ -371,6 +371,15 @@
       }
     }
   },
+  "models": {
+    "title": "\u6a21\u578b",
+    "docTitle": "\u6a21\u578b",
+    "description": "\u5217\u51fa\u5df2\u914d\u7f6e\u7684\u63d0\u4f9b\u5546\u53ca\u5176\u6a21\u578b",
+    "providerCount": "{count} \u4e2a\u63d0\u4f9b\u5546",
+    "noProviders": "\u672a\u914d\u7f6e\u63d0\u4f9b\u5546",
+    "noModels": "\u65e0\u6a21\u578b",
+    "loadFailed": "\u52a0\u8f7d\u6a21\u578b\u5931\u8d25"
+  },
   "quickstart": {
     "copiedToClipboard": "\u5df2\u590d\u5236\u5230\u526a\u8d34\u677f",
     "stepMarkedIncomplete": "\u6b65\u9aa4\u5df2\u6807\u8bb0\u4e3a\u672a\u5b8c\u6210",
@@ -484,7 +493,9 @@
     "deleteConfirmTitle": "\u5220\u9664 {name}\uff1f",
     "deleteConfirmDescription": "\u5c06\u79fb\u9664\u8be5 MCP \u670d\u52a1\u5668\u914d\u7f6e\u3002",
     "delete": "\u5220\u9664",
-    "unknownError": "\u672a\u77e5\u9519\u8bef"
+    "unknownError": "\u672a\u77e5\u9519\u8bef",
+    "codemodeOff": "\u751f\u6210\u5e8f\u7a0b\u5f02\u6b62",
+    "pooled": "\u5171\u7528\u8fde\u6c6a"
   },
   "skills": {
     "toggleEnabled": "{name} \u5df2\u542f\u7528",

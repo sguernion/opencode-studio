@@ -50,14 +50,19 @@ function parseInput(input: string): { name: string; config: MCPConfig } | null {
             name: serverName,
             config: {
               command,
-              enabled: serverConfig.enabled ?? true,
+              ...(serverConfig.disabled !== undefined ? { disabled: serverConfig.disabled } : { disabled: false }),
               type: serverConfig.type || "local",
               ...((serverConfig.env || serverConfig.environment) && { 
                 environment: serverConfig.env || serverConfig.environment 
               }),
               ...(serverConfig.url && { url: serverConfig.url }),
-              ...(serverConfig.timeout && { timeout: serverConfig.timeout }),
-              ...(serverConfig.oauth && { oauth: serverConfig.oauth }),
+              ...(serverConfig.timeout !== undefined && { timeout: serverConfig.timeout }),
+              ...(serverConfig.oauth !== undefined && { oauth: serverConfig.oauth }),
+              ...(serverConfig.cwd && { cwd: serverConfig.cwd }),
+              ...(serverConfig.codemode !== undefined && { codemode: serverConfig.codemode }),
+              ...(serverConfig.protocol && { protocol: serverConfig.protocol }),
+              ...(serverConfig.pool !== undefined && { pool: serverConfig.pool }),
+              ...(serverConfig.headers && { headers: serverConfig.headers }),
             },
           };
         }
@@ -72,14 +77,19 @@ function parseInput(input: string): { name: string; config: MCPConfig } | null {
           name: "mcp-server",
           config: {
             command,
-            enabled: parsed.enabled ?? true,
+            ...(parsed.disabled !== undefined ? { disabled: parsed.disabled } : { disabled: false }),
             type: parsed.type || "local",
             ...((parsed.env || parsed.environment) && { 
                 environment: parsed.env || parsed.environment 
             }),
             ...(parsed.url && { url: parsed.url }),
-            ...(parsed.timeout && { timeout: parsed.timeout }),
-            ...(parsed.oauth && { oauth: parsed.oauth }),
+            ...(parsed.timeout !== undefined && { timeout: parsed.timeout }),
+            ...(parsed.oauth !== undefined && { oauth: parsed.oauth }),
+            ...(parsed.cwd && { cwd: parsed.cwd }),
+            ...(parsed.codemode !== undefined && { codemode: parsed.codemode }),
+            ...(parsed.protocol && { protocol: parsed.protocol }),
+            ...(parsed.pool !== undefined && { pool: parsed.pool }),
+            ...(parsed.headers && { headers: parsed.headers }),
           },
         };
       }
@@ -122,7 +132,7 @@ function parseInput(input: string): { name: string; config: MCPConfig } | null {
 function buildDefaultConfig(): MCPConfig {
   return {
     command: [],
-    enabled: true,
+    disabled: false,
     type: "local",
   };
 }

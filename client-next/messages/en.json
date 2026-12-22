@@ -371,6 +371,15 @@
       }
     }
   },
+  "models": {
+    "title": "Models",
+    "docTitle": "Models",
+    "description": "List configured providers and their models",
+    "providerCount": "{count} providers",
+    "noProviders": "No providers configured",
+    "noModels": "No models",
+    "loadFailed": "Failed to load models"
+  },
   "quickstart": {
     "copiedToClipboard": "Copied to clipboard",
     "stepMarkedIncomplete": "Step marked incomplete",
@@ -484,7 +493,9 @@
     "deleteConfirmTitle": "Delete {name}?",
     "deleteConfirmDescription": "This will remove the MCP server configuration.",
     "delete": "Delete",
-    "unknownError": "Unknown error"
+    "unknownError": "Unknown error",
+    "codemodeOff": "Code Mode off",
+    "pooled": "Pooled"
   },
   "skills": {
     "toggleEnabled": "{name} enabled",
