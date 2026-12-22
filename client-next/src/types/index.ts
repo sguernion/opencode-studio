@@ -61,6 +61,13 @@ export interface AgentConfig {
   hidden?: boolean;
 }
 
+export interface NativePermissionRule {
+  action: string;
+  resource: string;
+  effect: PermissionValue;
+  [key: string]: unknown;
+}
+
 export type AgentSource = 'json' | 'markdown' | 'builtin' | 'native';
 
 export interface AgentInfo extends AgentConfig {
