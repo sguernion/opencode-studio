@@ -61,6 +61,8 @@ interface AgentFormState {
   tools: Record<string, boolean>;
   permission: PermissionConfig;
   maxSteps?: number;
+  steps?: number;
+  color?: string;
   disable?: boolean;
   hidden?: boolean;
   source: "markdown" | "json";
@@ -77,6 +79,8 @@ const emptyForm = (): AgentFormState => ({
   tools: {},
   permission: { "*": "ask" },
   maxSteps: undefined,
+  steps: undefined,
+  color: undefined,
   disable: false,
   hidden: false,
   source: "markdown",
@@ -141,6 +145,8 @@ export default function AgentsPage() {
       tools: agent.tools || {},
       permission: agent.permission || agent.permissions || { "*": "ask" },
       maxSteps: agent.maxSteps,
+      steps: agent.steps,
+      color: agent.color,
       disable: agent.disable,
       hidden: agent.hidden,
       source: ["json", "json-config"].includes(agent.source) ? "json" : "markdown",
@@ -164,6 +170,8 @@ export default function AgentsPage() {
       tools: form.tools,
       permission: form.permission,
       maxSteps: form.maxSteps,
+      steps: form.steps,
+      color: form.color,
       disable: form.disable,
       hidden: form.hidden,
     };
@@ -321,6 +329,24 @@ export default function AgentsPage() {
                     aria-label={t('maxStepsLabel')}
                     value={form.maxSteps ?? ""}
                     onChange={(e) => setForm((prev) => ({ ...prev, maxSteps: e.target.value ? Number(e.target.value) : undefined }))}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label>{t('stepsLabel')}</Label>
+                  <Input
+                    type="number"
+                    aria-label={t('stepsLabel')}
+                    value={form.steps ?? ""}
+                    onChange={(e) => setForm((prev) => ({ ...prev, steps: e.target.value ? Number(e.target.value) : undefined }))}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label>{t('colorLabel')}</Label>
+                  <Input
+                    aria-label={t('colorLabel')}
+                    value={form.color ?? ""}
+                    placeholder="#ff6b6b"
+                    onChange={(e) => setForm((prev) => ({ ...prev, color: e.target.value || undefined }))}
                   />
                 </div>
                 {!editing && (

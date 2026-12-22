@@ -13,6 +13,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/auth',
     '/settings',
     '/config',
+    '/models',
     '/quickstart',
   ].map((route) => ({
     url: `${baseUrl}${route}`,

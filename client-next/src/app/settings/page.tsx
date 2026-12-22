@@ -22,6 +22,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { PermissionEditor } from "@/components/permission-editor";
 import { PolicyEditor } from "@/components/policy-editor";
@@ -364,6 +365,90 @@ const [systemPrompt, setSystemPrompt] = useState("");
                   checked={config?.snapshot === true}
                   onCheckedChange={(v) => updateConfig({ snapshot: v })}
                 />
+              </div>
+
+              <div className="space-y-2">
+                <Label>{t('general.snapshots')}</Label>
+                <Switch
+                  checked={config?.snapshots === true}
+                  onCheckedChange={(v) => updateConfig({ snapshots: v })}
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label>{t('general.shell')}</Label>
+                <Input
+                  value={config?.shell || ""}
+                  onChange={(e) => updateConfig({ shell: e.target.value || undefined })}
+                  placeholder="/bin/zsh"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label>{t('general.update')}</Label>
+                <Select
+                  value={config?.update || "notify"}
+                  onValueChange={(v) => updateConfig({ update: v as 'disable' | 'notify' | 'auto' })}
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="disable">Disable</SelectItem>
+                    <SelectItem value="notify">Notify</SelectItem>
+                    <SelectItem value="auto">Auto</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-2">
+                <Label>{t('general.mediaAutoResize')}</Label>
+                <Switch
+                  checked={config?.media?.image?.auto_resize === true}
+                  onCheckedChange={(v) => updateConfig({ media: { ...(config?.media || {}), image: { ...(config?.media?.image || {}), auto_resize: v } } })}
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label>{t('general.toolOutputMaxLines')}</Label>
+                <Input
+                  type="number"
+                  value={config?.tool_output?.max_lines?.toString() || ""}
+                  onChange={(e) => {
+                    const v = parseInt(e.target.value, 10);
+                    updateConfig({ tool_output: { ...(config?.tool_output || {}), max_lines: Number.isNaN(v) ? undefined : v } });
+                  }}
+                  placeholder="2000"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label>{t('general.websearchProvider')}</Label>
+                <Input
+                  value={config?.websearch?.provider || ""}
+                  onChange={(e) => updateConfig({ websearch: { ...(config?.websearch || {}), provider: e.target.value || undefined } })}
+                  placeholder="random"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label>{t('general.worktreeDirectory')}</Label>
+                <Input
+                  value={config?.worktree?.directory || ""}
+                  onChange={(e) => updateConfig({ worktree: { ...(config?.worktree || {}), directory: e.target.value || undefined } })}
+                  placeholder="../worktrees"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label>{t('general.instructions')}</Label>
+                <Textarea
+                  value={(config?.instructions || []).join("\n")}
+                  onChange={(e) => updateConfig({ instructions: e.target.value.split("\n").map(s => s.trim()).filter(Boolean) })}
+                  placeholder="CONTRIBUTING.md\ndocs/guidelines/*.md"
+                  className="min-h-[80px] resize-none"
+                />
+                <p className="text-xs text-muted-foreground">{t('general.instructionsHint')}</p>
               </div>
             </CardContent>
           </CollapsibleContent>

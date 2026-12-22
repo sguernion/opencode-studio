@@ -175,11 +175,20 @@
       "auth": "인증",
       "settings": "설정",
       "rawConfig": "원본 설정",
+      "models": "Models",
       "quickstart": "빠른 시작"
     },
     "status": {
       "connected": "연결됨",
       "disconnected": "연결 끊김"
+    },
+    "models": {
+      "title": "Models",
+      "description": "List configured providers and their models",
+      "providerCount": "{count} providers",
+      "noProviders": "No providers configured",
+      "noModels": "No models",
+      "loadFailed": "Failed to load models"
     },
     "tooltips": {
       "launchBackend": "백엔드 실행",
@@ -352,6 +361,15 @@
         "title": "포매터"
       }
     }
+  },
+  "models": {
+    "title": "모델",
+    "docTitle": "모델",
+    "description": "구성된 공급자와 해당 모델을 나열합니다",
+    "providerCount": "공급자 {count}개",
+    "noProviders": "구성된 공급자가 없습니다",
+    "noModels": "모델 없음",
+    "loadFailed": "모델을 불러오지 못했습니다"
   },
   "quickstart": {
     "copiedToClipboard": "클립보드에 복사되었습니다",
