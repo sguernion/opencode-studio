@@ -3,7 +3,7 @@
 import axios from "axios";
 import { changeMcp, mcpServers, mcpEnabled, nativeMcp } from "@/lib/mcp-config";
 import { createContext, useContext, useState, useEffect, useCallback, useRef, type ReactNode } from 'react';
-import { getConfig, saveConfig as apiSaveConfig, getSkills, getPlugins, toggleSkill as apiToggleSkill, togglePlugin as apiTogglePlugin, checkHealth, checkVersion, getPendingAction, clearPendingAction, syncAuto, syncPush, getSyncStatus, type PendingAction, type VersionCheck } from '@/lib/api';
+import { getConfig, saveConfig as apiSaveConfig, getSkills, getPlugins, toggleSkill as apiToggleSkill, togglePlugin as apiTogglePlugin, checkHealth, checkVersion, getPendingAction, clearPendingAction, syncAuto, syncPush, getSyncStatus, getOpencodeVersion, type PendingAction, type VersionCheck, type OpencodeCliVersion } from '@/lib/api';
 import type { OpencodeConfig, MCPConfig, SkillInfo, PluginInfo } from '@/types';
 import { UpdateRequiredModal } from '@/components/update-required-modal';
 
@@ -16,6 +16,7 @@ interface AppContextType {
   connected: boolean;
   pendingAction: PendingAction | null;
   serverVersion: string | null;
+  opencodeVersion: OpencodeCliVersion | null;
   refreshData: () => Promise<void>;
   saveConfig: (config: OpencodeConfig) => Promise<void>;
   toggleMCP: (key: string) => Promise<void>;
@@ -59,6 +60,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [connected, setConnected] = useState(false);
   const [pendingAction, setPendingAction] = useState<PendingAction | null>(null);
   const [versionInfo, setVersionInfo] = useState<VersionCheck | null>(null);
+  const [opencodeVersion, setOpencodeVersion] = useState<OpencodeCliVersion | null>(null);
   const connectedRef = useRef(false);
   const updateConnection = useCallback((value: boolean) => {
     connectedRef.current = value;
@@ -67,6 +69,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const refreshGenerationRef = useRef(0);
   const checkedPendingRef = useRef(false);
   const versionCheckedRef = useRef(false);
+  const opencodeVersionCheckedRef = useRef(false);
   const autoSyncCheckedRef = useRef(false);
 
   const fetchData = useCallback(() => {
@@ -162,6 +165,21 @@ export function AppProvider({ children }: { children: ReactNode }) {
       } catch {}
     };
 
+    const checkOpencodeVersion = async () => {
+      if (opencodeVersionCheckedRef.current) return;
+      opencodeVersionCheckedRef.current = true;
+      try {
+        const result = await getOpencodeVersion();
+        setOpencodeVersion(result);
+      } catch {
+        setOpencodeVersion({
+          version: null, major: null, isV1: false, isV2: false, available: false,
+          error: 'version check failed',
+          capabilities: { nativeAgents: false, nativeCommands: false, nativeMcp: false, nativeProviders: false, orderedPermissions: false, cliJson: false, references: false, externalSkills: false },
+        });
+      }
+    };
+
     const pollHealth = async () => {
       try {
         const isHealthy = await checkHealth();
@@ -169,6 +187,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
           if (!connectedRef.current) {
             updateConnection(true);
             checkServerVersion();
+            checkOpencodeVersion();
             checkAutoSync();
             refreshData();
             checkForPendingAction();
@@ -261,6 +280,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         connected,
         pendingAction,
         serverVersion: versionInfo?.version || null,
+        opencodeVersion,
         refreshData,
         saveConfig: saveConfigHandler,
         toggleMCP,
