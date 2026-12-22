@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Dialog,
@@ -34,6 +35,10 @@ import { toast } from "sonner";
 interface CommandEntry {
   name: string;
   template: string;
+  description?: string;
+  agent?: string;
+  model?: string;
+  subagent?: boolean;
 }
 
 export default function CommandsPage() {
@@ -43,8 +48,11 @@ export default function CommandsPage() {
   const [addOpen, setAddOpen] = useState(false);
   const [newName, setNewName] = useState("");
   const [newTemplate, setNewTemplate] = useState("");
+  const [newAgent, setNewAgent] = useState("");
+  const [newModel, setNewModel] = useState("");
+  const [newSubagent, setNewSubagent] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
-  const [editingCmd, setEditingCmd] = useState<{ originalName: string, name: string, template: string } | null>(null);
+  const [editingCmd, setEditingCmd] = useState<{ originalName: string, name: string, template: string, description?: string, agent?: string, model?: string, subagent?: boolean } | null>(null);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<string | null>(null);
 
@@ -52,10 +60,17 @@ export default function CommandsPage() {
     try {
       setLoading(true);
       const data = await getCommands();
-      const entries = Object.entries(data).map(([name, value]) => ({
-        name,
-        template: value.template,
-      }));
+      const entries = Object.entries(data).map(([name, value]) => {
+        const v = value as { template: string; description?: string; agent?: string; model?: string; subagent?: boolean };
+        return ({
+          name,
+          template: v.template,
+          description: v.description,
+          agent: v.agent,
+          model: v.model,
+          subagent: v.subagent,
+        });
+      });
       setCommands(entries);
     } catch (err) {
       toast.error(t('loadFailed'));
@@ -68,7 +83,17 @@ export default function CommandsPage() {
   useEffect(() => {
     let cancelled = false;
     getCommands().then(data => {
-      if (!cancelled) setCommands(Object.entries(data).map(([name, value]) => ({ name, template: value.template })));
+      if (!cancelled) setCommands(Object.entries(data).map(([name, value]) => {
+        const v = value as { template: string; description?: string; agent?: string; model?: string; subagent?: boolean };
+        return ({
+          name,
+          template: v.template,
+          description: v.description,
+          agent: v.agent,
+          model: v.model,
+          subagent: v.subagent,
+        });
+      }));
     }).catch(error => {
       if (!cancelled) { toast.error(t('loadFailed')); console.error(error); }
     }).finally(() => { if (!cancelled) setLoading(false); });
@@ -90,10 +115,13 @@ export default function CommandsPage() {
     }
 
     try {
-      await saveCommand(newName.trim(), newTemplate);
+      await saveCommand(newName.trim(), newTemplate, newAgent.trim() || undefined, newModel.trim() || undefined, newSubagent);
       toast.success(t('createSuccess', { name: newName }));
       setNewName("");
       setNewTemplate("");
+      setNewAgent("");
+      setNewModel("");
+      setNewSubagent(false);
       setAddOpen(false);
       fetchCommands();
     } catch {
@@ -124,7 +152,7 @@ export default function CommandsPage() {
       await saveRenamedResource(
         editingCmd.originalName,
         editingCmd.name,
-        (name) => saveCommand(name, editingCmd.template),
+        (name) => saveCommand(name, editingCmd.template, editingCmd.agent, editingCmd.model, editingCmd.subagent, editingCmd.description),
         deleteCommand,
       );
       toast.success(t('updateSuccess', { name: editingCmd.name }));
@@ -220,6 +248,31 @@ export default function CommandsPage() {
                   {t('templateHint')}
                 </p>
               </div>
+              <div className="space-y-2">
+                <Label htmlFor="cmd-agent">{t('commandAgent')}</Label>
+                <Input
+                  id="cmd-agent"
+                  value={newAgent}
+                  onChange={(e) => setNewAgent(e.target.value)}
+                  placeholder={t('commandAgentPlaceholder')}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="cmd-model">{t('commandModel')}</Label>
+                <Input
+                  id="cmd-model"
+                  value={newModel}
+                  onChange={(e) => setNewModel(e.target.value)}
+                  placeholder={t('commandModelPlaceholder')}
+                />
+              </div>
+              <div className="flex items-center gap-2">
+                <Switch
+                  checked={newSubagent}
+                  onCheckedChange={setNewSubagent}
+                />
+                <Label htmlFor="cmd-subagent">{t('commandSubagent')}</Label>
+              </div>
               <div className="flex justify-end gap-2">
                 <Button variant="ghost" onClick={() => setAddOpen(false)}>
                   {t('cancel')}
@@ -257,6 +310,40 @@ export default function CommandsPage() {
                 <p className="text-xs text-muted-foreground">
                   {t('templateHint')}
                 </p>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="edit-agent">{t('commandAgent')}</Label>
+                <Input
+                  id="edit-agent"
+                  value={editingCmd?.agent || ""}
+                  onChange={(e) => setEditingCmd(prev => prev ? { ...prev, agent: e.target.value } : null)}
+                  placeholder={t('commandAgentPlaceholder')}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="edit-model">{t('commandModel')}</Label>
+                <Input
+                  id="edit-model"
+                  value={editingCmd?.model || ""}
+                  onChange={(e) => setEditingCmd(prev => prev ? { ...prev, model: e.target.value } : null)}
+                  placeholder={t('commandModelPlaceholder')}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="edit-description">{t('commandDescription')}</Label>
+                <Input
+                  id="edit-description"
+                  value={editingCmd?.description || ""}
+                  onChange={(e) => setEditingCmd(prev => prev ? { ...prev, description: e.target.value } : null)}
+                  placeholder={t('commandDescriptionPlaceholder')}
+                />
+              </div>
+              <div className="flex items-center gap-2">
+                <Switch
+                  checked={editingCmd?.subagent ?? false}
+                  onCheckedChange={(checked) => setEditingCmd(prev => prev ? { ...prev, subagent: checked } : null)}
+                />
+                <Label htmlFor="edit-subagent">{t('commandSubagent')}</Label>
               </div>
               <div className="flex justify-end gap-2">
                 <Button variant="ghost" onClick={() => setEditOpen(false)}>

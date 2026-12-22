@@ -526,16 +526,22 @@ export async function getCommand(name: string): Promise<{ template: string }> {
   return cmd;
 }
 
-export async function saveCommand(name: string, template: string): Promise<void> {
+export async function saveCommand(name: string, template: string, agent?: string, model?: string, subagent?: boolean, description?: string): Promise<void> {
   const config = await getConfig();
   const key = config.commands !== undefined || (config.command === undefined && (config.agents || config.providers || config.permissions))
     ? 'commands' : 'command';
   const commands = config[key];
+  const existing = config.commands?.[name] ?? config.command?.[name] ?? {};
+  const next: Record<string, unknown> = { ...existing, template };
+  if (agent !== undefined) next.agent = agent;
+  if (model !== undefined) next.model = model;
+  if (subagent !== undefined) next.subagent = subagent;
+  if (description !== undefined) next.description = description;
   const updated = {
     ...config,
     [key]: {
         ...commands,
-        [name]: { ...(config.commands?.[name] ?? config.command?.[name]), template }
+        [name]: next
     }
   };
   await saveConfig(updated);

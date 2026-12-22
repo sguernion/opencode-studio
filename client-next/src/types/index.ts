@@ -83,9 +83,12 @@ export interface AgentConfig {
   description?: string;
   color?: string;
   maxSteps?: number;
+  steps?: number;
   mode?: 'subagent' | 'primary' | 'all';
   disable?: boolean;
+  disabled?: boolean;
   hidden?: boolean;
+  request?: AgentRequestConfig;
 }
 
 export interface NativePermissionRule {
@@ -448,11 +451,39 @@ export interface KeybindsConfig {
   [key: string]: string | undefined;
 }
 
+export interface MediaImageConfig {
+  auto_resize?: boolean;
+  max_width?: number;
+  max_height?: number;
+  max_base64_bytes?: number;
+}
+
+export interface MediaConfig {
+  image?: MediaImageConfig;
+}
+
+export interface ToolOutputConfig {
+  max_lines?: number;
+  max_bytes?: number;
+}
+
+export interface WebsearchConfig {
+  provider?: string;
+}
+
+export interface WorktreeConfig {
+  directory?: string;
+}
+
 export interface CompactionConfig {
   auto?: boolean;
-  prune?: boolean;
-  minTokens?: number;
-  maxTokens?: number;
+  keep?: { tokens?: number };
+  buffer?: number | string;
+}
+
+export interface AgentRequestConfig {
+  headers?: Record<string, string>;
+  body?: Record<string, unknown>;
 }
 
 export interface WatcherConfig {
@@ -509,11 +540,19 @@ export interface OpencodeConfig {
   small_model?: string;
   username?: string;
   autoupdate?: boolean | 'notify';
+  update?: 'disable' | 'notify' | 'auto';
   share?: 'manual' | 'auto' | 'disabled';
+  shell?: string;
   default_agent?: string;
   snapshot?: boolean;
+  snapshots?: boolean;
   skills?: string[];
+  instructions?: string[];
   references?: Record<string, { path?: string; repository?: string; branch?: string; description?: string; hidden?: boolean } | string>;
+  media?: MediaConfig;
+  tool_output?: ToolOutputConfig;
+  websearch?: WebsearchConfig;
+  worktree?: WorktreeConfig;
   mcp?: Record<string, MCPConfig | Record<string, MCPConfig> | Record<string, number>>;
   permission?: PermissionConfig;
   policies?: PolicyConfig[];
@@ -525,8 +564,8 @@ export interface OpencodeConfig {
   watcher?: WatcherConfig;
   lsp?: LSPConfig;
   formatter?: FormatterConfig;
-  command?: Record<string, { template: string }>;
-  commands?: Record<string, { template: string; [key: string]: unknown }>;
+  command?: Record<string, { template: string; agent?: string; model?: string; subagent?: boolean; [key: string]: unknown }>;
+  commands?: Record<string, { template: string; agent?: string; model?: string; subagent?: boolean; [key: string]: unknown }>;
   agents?: Record<string, unknown>;
   providers?: Record<string, unknown>;
   permissions?: Array<{ action: string; resource: string; effect: PermissionValue; [key: string]: unknown }>;

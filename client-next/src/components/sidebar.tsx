@@ -44,6 +44,7 @@ const navItems = [
   { href: "/auth", label: "nav.auth", icon: Lock },
   { href: "/settings", label: "nav.settings", icon: Sliders },
   { href: "/config", label: "nav.rawConfig", icon: File },
+  { href: "/models", label: "nav.models", icon: List },
 ];
 
 const bottomNavItems = [
