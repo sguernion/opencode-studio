@@ -24,6 +24,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Label } from "@/components/ui/label";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { PermissionEditor } from "@/components/permission-editor";
+import { PolicyEditor } from "@/components/policy-editor";
 import { NativePermissionEditor } from "@/components/native-permission-editor";
 import { CustomProviderModelEditor } from "@/components/custom-provider-model-editor";
 import { Sliders as Settings, Android, Download, Upload, Save, ChevronDown, Loader, Code, Github } from "@nsmr/pixelart-react";
@@ -418,6 +419,14 @@ const [systemPrompt, setSystemPrompt] = useState("");
                   <NativePermissionEditor
                     value={config?.permissions || []}
                     onChange={(next) => updateConfig({ permissions: next })}
+                  />
+                </div>
+              )}
+              {opencodeVersion?.isV2 && (
+                <div className="pt-4 border-t">
+                  <PolicyEditor
+                    value={config?.policies || []}
+                    onChange={(next) => updateConfig({ policies: next })}
                   />
                 </div>
               )}

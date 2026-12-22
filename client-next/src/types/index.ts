@@ -44,6 +44,13 @@ export interface PermissionConfig {
 
 export type PermissionToolKey = keyof PermissionConfig;
 
+export interface PolicyConfig {
+  action: string;
+  resource: string;
+  effect: 'allow' | 'deny';
+  [key: string]: unknown;
+}
+
 export interface AgentConfig {
   nativePermissions?: Array<{ action: string; resource: string; effect: PermissionValue; [key: string]: unknown }>;
   model?: string;
@@ -425,6 +432,7 @@ export interface OpencodeConfig {
   snapshot?: boolean;
   mcp?: Record<string, MCPConfig | Record<string, MCPConfig> | Record<string, number>>;
   permission?: PermissionConfig;
+  policies?: PolicyConfig[];
   agent?: AgentsConfig;
   tools?: Record<string, boolean>;
   tui?: TUIConfig;
