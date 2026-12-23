@@ -12,6 +12,32 @@ it('edits native v2 commands without losing metadata or unrelated config', async
   expect(post).toHaveBeenCalledWith('/config', { ...config, commands: { review: { ...config.commands.review, template: 'new' } } });
 });
 
+it('saves command agent/model/subagent/description without overwriting omitted fields', async () => {
+  const config = { commands: { review: { template: 'old', description: 'keep', agent: 'reviewer' } } };
+  vi.spyOn(api, 'get').mockResolvedValue({ data: config });
+  const post = vi.spyOn(api, 'post').mockResolvedValue({ data: { success: true } });
+  await saveCommand('review', 'new', 'summarizer', 'anthropic/claude-sonnet-4-5', true, 'summarize text');
+  expect(post).toHaveBeenCalledWith('/config', {
+    ...config,
+    commands: {
+      review: { template: 'new', description: 'summarize text', agent: 'summarizer', model: 'anthropic/claude-sonnet-4-5', subagent: true },
+    },
+  });
+});
+
+it('preserves existing metadata when new fields are omitted', async () => {
+  const config = { commands: { review: { template: 'old', agent: 'reviewer', subagent: false } } };
+  vi.spyOn(api, 'get').mockResolvedValue({ data: config });
+  const post = vi.spyOn(api, 'post').mockResolvedValue({ data: { success: true } });
+  await saveCommand('review', 'new');
+  expect(post).toHaveBeenCalledWith('/config', {
+    ...config,
+    commands: {
+      review: { template: 'new', agent: 'reviewer', subagent: false },
+    },
+  });
+});
+
 it('deletes native and shadowed legacy command entries without resurrecting one', async () => {
   const config = { command: { review: { template: 'legacy' }, keep: { template: 'keep' } }, commands: { review: { template: 'native' } } };
   vi.spyOn(api, 'get').mockResolvedValue({ data: config });

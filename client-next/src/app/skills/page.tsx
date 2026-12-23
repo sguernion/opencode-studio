@@ -25,6 +25,7 @@ import { errorMessage } from "@/lib/error-message.mjs";
 import { Search } from "@nsmr/pixelart-react";
 import { PageHelp } from "@/components/page-help";
 import { PresetsManager } from "@/components/presets-manager";
+import { Label } from "@/components/ui/label";
 
 export default function SkillsPage() {
   const t = useTranslations('skills');

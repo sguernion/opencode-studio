@@ -356,17 +356,6 @@ const [systemPrompt, setSystemPrompt] = useState("");
                 />
               </div>
 
-              <div className="flex items-center justify-between p-4 bg-background rounded-lg">
-                <div>
-                  <Label>{t('general.snapshot')}</Label>
-                  <p className="text-sm text-muted-foreground">{t('general.snapshotDescription')}</p>
-                </div>
-                <Switch
-                  checked={config?.snapshot === true}
-                  onCheckedChange={(v) => updateConfig({ snapshot: v })}
-                />
-              </div>
-
               <div className="space-y-2">
                 <Label>{t('general.snapshots')}</Label>
                 <Switch
