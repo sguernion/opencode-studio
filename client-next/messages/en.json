@@ -534,12 +534,6 @@
     "unknownError": "Unknown error",
     "delete": "Delete",
     "cancel": "Cancel",
-    "externalDirs": "External Skill Directories",
-    "externalDirsDescription": "Additional directories OpenCode scans for skills (relative to config, absolute, or ~/). HTTP catalogs are not scanned by Studio.",
-    "addExternalDir": "Add Directory",
-    "externalDirPlaceholder": "./team-skills or ~/shared/skills",
-    "removeExternalDir": "Remove",
-    "externalDirInvalid": "Invalid directory path",
     "saveFailed": "Failed to save"
   },
   "references": {

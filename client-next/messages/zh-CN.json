@@ -536,12 +536,6 @@
     "unknownError": "\u672a\u77e5\u9519\u8bef",
     "delete": "\u5220\u9664",
     "cancel": "\u53d6\u6d88",
-    "externalDirs": "\u5916\u90e8\u6280\u80fd\u76ee\u5f55",
-    "externalDirsDescription": "OpenCode \u751f\u6210\u6280\u80fd\u7684\u522b\u5916\u76ee\u5f55\uff08\u76f8\u5bf9\u914d\u7f6e\u76ee\u5f55\u3001\u7edd\u5bf9\u8def\u5f84\u3001~\u3009\uff09\u3002HTTP \u7c7b\u5236\u4e0d\u4f7f\u7528\u3002",
-    "addExternalDir": "\u6dfb\u52a0\u76ee\u5f55",
-    "externalDirPlaceholder": "./team-skills \u6216 ~/shared/skills",
-    "removeExternalDir": "\u79fb\u9664",
-    "externalDirInvalid": "\u76ee\u5f55\u8def\u5f84\u65e0\u6548",
     "saveFailed": "\u4fdd\u5b58\u5931\u8d25"
   },
   "references": {
