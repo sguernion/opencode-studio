@@ -50,6 +50,7 @@ export default function CommandsPage() {
   const [newTemplate, setNewTemplate] = useState("");
   const [newAgent, setNewAgent] = useState("");
   const [newModel, setNewModel] = useState("");
+  const [newDescription, setNewDescription] = useState("");
   const [newSubagent, setNewSubagent] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
   const [editingCmd, setEditingCmd] = useState<{ originalName: string, name: string, template: string, description?: string, agent?: string, model?: string, subagent?: boolean } | null>(null);
@@ -115,12 +116,13 @@ export default function CommandsPage() {
     }
 
     try {
-      await saveCommand(newName.trim(), newTemplate, newAgent.trim() || undefined, newModel.trim() || undefined, newSubagent);
+      await saveCommand(newName.trim(), newTemplate, newAgent.trim() || undefined, newModel.trim() || undefined, newSubagent, newDescription.trim() || undefined);
       toast.success(t('createSuccess', { name: newName }));
       setNewName("");
       setNewTemplate("");
       setNewAgent("");
       setNewModel("");
+      setNewDescription("");
       setNewSubagent(false);
       setAddOpen(false);
       fetchCommands();
@@ -264,6 +266,15 @@ export default function CommandsPage() {
                   value={newModel}
                   onChange={(e) => setNewModel(e.target.value)}
                   placeholder={t('commandModelPlaceholder')}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="cmd-description">{t('commandDescription')}</Label>
+                <Input
+                  id="cmd-description"
+                  value={newDescription}
+                  onChange={(e) => setNewDescription(e.target.value)}
+                  placeholder={t('commandDescriptionPlaceholder')}
                 />
               </div>
               <div className="flex items-center gap-2">

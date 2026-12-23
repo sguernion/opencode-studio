@@ -531,7 +531,7 @@ export async function saveCommand(name: string, template: string, agent?: string
   const key = config.commands !== undefined || (config.command === undefined && (config.agents || config.providers || config.permissions))
     ? 'commands' : 'command';
   const commands = config[key];
-  const existing = config.commands?.[name] ?? config.command?.[name] ?? {};
+  const existing = commands?.[name] ?? {};
   const next: Record<string, unknown> = { ...existing, template };
   if (agent !== undefined) next.agent = agent;
   if (model !== undefined) next.model = model;

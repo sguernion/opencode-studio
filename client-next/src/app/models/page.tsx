@@ -110,6 +110,23 @@ export default function ModelsPage() {
             </Card>
           );
         })}
+        {[...modelsByProvider.entries()].filter(([name]) => !providers.some(p => p.name === name)).map(([name, models]) => (
+          <Card key={name}>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">{name}</CardTitle>
+              <Badge variant="outline">{models.length}</Badge>
+            </CardHeader>
+            <CardContent>
+              <ul className="text-sm space-y-1.5">
+                {models.map((model) => (
+                  <li key={model.id} className="flex items-center justify-between truncate px-2 py-1 rounded hover:bg-muted/50">
+                    <span className="font-mono text-xs truncate">{model.id}</span>
+                  </li>
+                ))}
+              </ul>
+            </CardContent>
+          </Card>
+        ))}
       </div>
     </div>
   );

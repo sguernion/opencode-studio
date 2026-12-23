@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useCallback } from "react";
+import { useState, useMemo } from "react";
 import { useTranslations } from "next-intl";
 import { useApp } from "@/lib/context";
 import { SkillCard } from "@/components/skill-card";
@@ -25,22 +25,15 @@ import { errorMessage } from "@/lib/error-message.mjs";
 import { Search } from "@nsmr/pixelart-react";
 import { PageHelp } from "@/components/page-help";
 import { PresetsManager } from "@/components/presets-manager";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import { Trash, Plus, Folder } from "@nsmr/pixelart-react";
-import type { OpencodeConfig } from "@/types";
 
 export default function SkillsPage() {
   const t = useTranslations('skills');
-  const { config, skills, loading, refreshData, toggleSkill, saveConfig } = useApp();
+  const { skills, loading, refreshData, toggleSkill } = useApp();
   const router = useRouter();
   const [search, setSearch] = useState("");
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<{ name: string } | null>(null);
-  const [externalDirInput, setExternalDirInput] = useState("");
-
-  const externalDirs = useMemo(() => Array.isArray(config?.skills) ? config.skills : [], [config]);
 
   const filteredSkills = useMemo(() => {
     if (!search.trim()) return skills;
@@ -85,40 +78,6 @@ export default function SkillsPage() {
     }
   };
 
-  const addExternalDir = async () => {
-    const dir = externalDirInput.trim();
-    if (!dir) return;
-    if (!config) return;
-    if (config.skills && config.skills.includes(dir)) {
-      toast.error(t('externalDirInvalid'));
-      return;
-    }
-    try {
-      const next: OpencodeConfig = { ...config, skills: [...(config.skills || []), dir] };
-      await saveConfig(next);
-      setExternalDirInput("");
-      await refreshData();
-      toast.success(t('addExternalDir'));
-    } catch (err: unknown) {
-      toast.error(errorMessage(err, t('saveFailed')));
-    }
-  };
-
-  const removeExternalDir = async (dir: string) => {
-    if (!config) return;
-    try {
-      const next: OpencodeConfig = {
-        ...config,
-        skills: (config.skills || []).filter(d => d !== dir),
-      };
-      await saveConfig(next);
-      await refreshData();
-      toast.success(t('removeExternalDir'));
-    } catch (err: unknown) {
-      toast.error(errorMessage(err, t('saveFailed')));
-    }
-  };
-
   if (loading) {
     return (
       <div className="space-y-4">
@@ -148,50 +107,6 @@ export default function SkillsPage() {
           <AddSkillDialog onSuccess={refreshData} />
         </div>
       </div>
-
-      {config && (
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-base">
-              <Folder className="h-4 w-4" />
-              {t('externalDirs')}
-            </CardTitle>
-            <CardDescription>{t('externalDirsDescription')}</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            <div className="flex gap-2">
-              <Input
-                value={externalDirInput}
-                onChange={(e) => setExternalDirInput(e.target.value)}
-                placeholder={t('externalDirPlaceholder')}
-                onKeyDown={(e) => e.key === 'Enter' && addExternalDir()}
-              />
-              <Button onClick={addExternalDir}>
-                <Plus className="h-4 w-4" />
-              </Button>
-            </div>
-            {externalDirs.length === 0 ? (
-              <p className="text-xs text-muted-foreground">{t('noSkills')}</p>
-            ) : (
-              <div className="grid gap-2">
-                {externalDirs.map((dir) => (
-                  <div key={dir} className="flex items-center justify-between p-2 rounded-md border border-border/70 bg-muted/50 text-sm">
-                    <span className="font-mono truncate">{dir}</span>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      onClick={() => removeExternalDir(dir)}
-                      aria-label={t('removeExternalDir')}
-                    >
-                      <Trash className="h-3 w-3" />
-                    </Button>
-                  </div>
-                ))}
-              </div>
-            )}
-          </CardContent>
-        </Card>
-      )}
 
       {skills.length > 0 && (
         <div className="relative max-w-sm">
